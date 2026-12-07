@@ -25,6 +25,9 @@ COPY --from=INTERM / /
 LABEL maintainer="GioF71"
 LABEL source="https://github.com/GioF71/listenbrainz-mpd-docker"
 
+# if not set, the default value is used (https://listenbrainz.org/api)
+# but nothing is written to the configuration file, so the default value is chosen by listenbrainz-mpd itself
+ENV API_URL ""
 ENV LISTENBRAINZ_TOKEN ""
 ENV LISTENBRAINZ_TOKEN_FILE ""
 

@@ -29,6 +29,7 @@ VARIABLE|DESCRIPTION
 :---|:---
 LISTENBRAINZ_TOKEN|Listenbrainz token, alternative to `LISTENBRAINZ_TOKEN_FILE`
 LISTENBRAINZ_TOKEN_FILE|Listenbrainz token file, alternative to `LISTENBRAINZ_TOKEN`
+API_URL|Custom submission url, do not set if you want to scrobble to then online service listenbrainz
 ENABLE_CACHE|Enables submission caching (YES/NO, Y/N, True/False, case insensitive)
 CACHE_DIRECTORY|Submission caching directory, defaults to `/cache`
 CACHE_FILE|Submission caching file, defaults to `cache.sqlite3`

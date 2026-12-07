@@ -85,6 +85,12 @@ else
     exit 1
 fi
 
+# set api_url if specified
+if [[ -n "${API_URL}" ]]; then
+    echo "api_url = \"${API_URL}\"" >> $CONFIG_FILE
+    unset API_URL
+fi
+
 ### cache file
 cache_enabled=0
 cache_directory="/cache"
