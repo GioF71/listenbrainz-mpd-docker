@@ -8,4 +8,5 @@ services:
     environment:
       - MPD_ADDRESS=${MPD_ADDRESS:-localhost:6600}
       - LISTENBRAINZ_TOKEN=${LISTENBRAINZ_TOKEN:-your-listenbrainz-token}
+      # - API_URL=${API_URL:-https://api.listenbrainz.org}
     restart: ${RESTART_MODE:-no}
