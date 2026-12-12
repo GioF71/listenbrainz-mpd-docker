@@ -48,6 +48,17 @@ VOLUME|DESCRIPTION
 :---|:---
 /cache|Submission cache directory
 
+### Container shutdown
+
+`listenbrainz-mpd` only handles `SIGINT` (Ctrl+C) and does not handle `SIGTERM`.
+Since `PID 1` in a container ignores every signal it has no handler for, the image runs
+[tini](https://github.com/krallin/tini) as `PID 1` and sets `STOPSIGNAL SIGINT`.
+As a result `docker stop` (and `docker compose stop`) forwards `SIGINT` to the
+application, which shuts down gracefully and immediately, instead of Docker waiting the
+default 10 seconds and killing the container with `SIGKILL`.
+`SIGTERM` (e.g. when the container is stopped by Kubernetes) is forwarded by `tini` as
+well and terminates the application right away.
+
 ## Examples
 
 ### Compose file
@@ -75,6 +86,7 @@ If you have set a docker network for mpd, you can avoid using host networking, b
 
 DATE|DESCRIPTION
 :---|:---
+2026-12-13|Fixed slow container shutdown: stop signals are now forwarded to the application (`tini` as PID 1, `STOPSIGNAL SIGINT`)
 2026-12-12|Building with version [2.6.1](https://codeberg.org/elomatreb/listenbrainz-mpd/releases/tag/v2.6.1)
 2026-11-21|Building with version [2.6.0](https://codeberg.org/elomatreb/listenbrainz-mpd/releases/tag/v2.6.0)
 2025-08-07|Building with version [2.3.9](https://codeberg.org/elomatreb/listenbrainz-mpd/releases/tag/v2.3.9)

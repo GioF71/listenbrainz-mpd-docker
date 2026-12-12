@@ -1,4 +1,6 @@
-ARG DEBIAN_VERSION
+# defaults to trixie so that "podman build ." does not warn about a missing
+# build argument; can be overridden with --build-arg DEBIAN_VERSION=<release>
+ARG DEBIAN_VERSION=trixie
 FROM rust:slim-${DEBIAN_VERSION:-trixie} as builder
 
 RUN apt-get update
@@ -7,7 +9,6 @@ RUN apt-get install -y libssl-dev
 RUN apt-get install -y libsqlite3-dev
 RUN cargo install listenbrainz-mpd
 
-ARG DEBIAN_VERSION
 FROM debian:${DEBIAN_VERSION:-trixie}-slim AS INTERM
 
 RUN apt-get update
@@ -15,6 +16,8 @@ RUN apt-get install -y openssl
 RUN apt-get install -y libssl3t64
 RUN apt-get install -y ca-certificates
 RUN apt-get install -y sqlite3
+# tini is used as PID 1 so that stop signals are forwarded to the application
+RUN apt-get install -y tini
 RUN rm -rf /var/lib/apt/lists/*
 
 COPY --from=builder /usr/local/cargo/bin/listenbrainz-mpd /usr/bin/listenbrainz-mpd
@@ -51,5 +54,13 @@ RUN mkdir -p /app/bin
 COPY app/bin/run.sh /app/bin/
 RUN chmod +x /app/bin/run.sh
 
-ENTRYPOINT [ "/app/bin/run.sh" ]
+# listenbrainz-mpd only handles SIGINT (ctrl_c), so use tini as PID 1:
+# - it forwards SIGTERM to the application, which would otherwise be ignored
+#   by the kernel because PID 1 ignores signals it has no handler for, making
+#   docker stop wait for the full 10s grace period before SIGKILL
+# - it reaps orphaned processes
+# SIGINT is used as stop signal because the application shuts down gracefully
+# on it (while SIGTERM just terminates it)
+STOPSIGNAL SIGINT
+ENTRYPOINT [ "/usr/bin/tini", "--", "/app/bin/run.sh" ]
 

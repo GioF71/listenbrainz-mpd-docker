@@ -196,13 +196,18 @@ fi
 
 cat $CONFIG_FILE
 
-CMD_LINE="listenbrainz-mpd -c $CONFIG_FILE"
-echo "CMD_LINE=[${CMD_LINE}]"
+echo "Starting listenbrainz-mpd with config file [$CONFIG_FILE]"
 
 if [[ $current_user_id -eq 0 ]] && [[ $PUID -ne 0 ]]; then
     echo "Running in user mode uid [$PUID] gid [$PGID] ..."
-    su - $USER_NAME -c "$CMD_LINE"
+    # exec replaces this shell with the application: signals forwarded by tini
+    # must reach the application directly instead of being swallowed here
+    exec env HOME="$HOME_DIR" USER="$USER_NAME" LOGNAME="$USER_NAME" \
+        setpriv --reuid="$PUID" --regid="$PGID" --init-groups \
+        listenbrainz-mpd -c "$CONFIG_FILE"
 else
     echo "Running as uid: [$current_user_id] ..."
-    eval "$CMD_LINE"
+    # exec replaces this shell with the application: signals forwarded by tini
+    # must reach the application directly instead of being swallowed here
+    exec listenbrainz-mpd -c "$CONFIG_FILE"
 fi
