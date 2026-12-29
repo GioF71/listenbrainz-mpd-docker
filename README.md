@@ -86,6 +86,7 @@ If you have set a docker network for mpd, you can avoid using host networking, b
 
 DATE|DESCRIPTION
 :---|:---
+2026-12-29|Building with version [2.6.2](https://codeberg.org/elomatreb/listenbrainz-mpd/releases/tag/v2.6.2)
 2026-12-13|Fixed slow container shutdown: stop signals are now forwarded to the application (`tini` as PID 1, `STOPSIGNAL SIGINT`)
 2026-12-12|Building with version [2.6.1](https://codeberg.org/elomatreb/listenbrainz-mpd/releases/tag/v2.6.1)
 2026-11-21|Building with version [2.6.0](https://codeberg.org/elomatreb/listenbrainz-mpd/releases/tag/v2.6.0)
